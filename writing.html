@@ -55,9 +55,15 @@
     font-size: 13px; line-height: 1.95; letter-spacing: 0.01em; color: #222;
     margin-bottom: 2.2rem;
   }
-  .intro-link { transition: color 0.2s; }
-  .intro-link:visited { color: #551A8B; }
-  .intro-link:hover { color: #0000EE; text-decoration: underline; text-underline-offset: 2px; }
+  /* Substack link, matching the homepage inline links (writing / things):
+     underlined black at rest, blue with no underline on hover. */
+  .intro-link {
+    color: #0a0a0a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s;
+  }
+  .intro-link:hover { color: #0000EE; text-decoration: none; }
 
   /* Clean text index in the bio's voice, with a "> " that tilts down on hover. */
   .writing-list { display: flex; flex-direction: column; gap: 0.65rem; }
