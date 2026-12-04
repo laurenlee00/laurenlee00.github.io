@@ -109,38 +109,15 @@
     width: 100%;
     letter-spacing: 0.01em;
   }
-  /* Nav below the bio: a left-aligned "> WRITING / > THINGS / > BEYOND" list
-     that appears with the bio (no fade), matching the arrow style on Writing. */
-  .bio-nav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
-    margin-top: 2.4rem;
+  /* Inline links in the bio (writing / things): underlined black at rest,
+     blue with no underline on hover. Navigation now lives in the sentence. */
+  .bio-text a {
+    color: #0a0a0a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s;
   }
-  .bio-nav a, .landing-nav a {
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: inherit;
-    transition: opacity 0.2s;
-  }
-  .bio-nav a:hover, .landing-nav a:hover { opacity: 0.35; }
-  .bio-nav .nav-mark, .landing-nav .nav-mark { display: inline-block; opacity: 0.45; margin-right: 0.55em; }
-
-  /* Landing nav: the same arrow list, over the ear at the bottom-left.
-     Absolute inside #landing, so it scrolls away with the landing (no fade). */
-  .landing-nav {
-    position: absolute;
-    left: 2.6rem;
-    bottom: 2.4rem;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
+  .bio-text a:hover { color: #0000EE; text-decoration: none; }
   footer {
     padding: 2rem 2.8rem;
     font-size: 10px;
@@ -231,23 +208,11 @@
     </svg>
   </div>
   <span class="site-name">Lauren Wooyoung Lee</span>
-  <nav class="landing-nav">
-    <a href="writing.html"><span class="nav-mark">&gt;</span>Writing</a>
-    <a href="things.html"><span class="nav-mark">&gt;</span>Things</a>
-    <a href="https://www.linkedin.com/in/laurenwlee/" target="_blank" rel="noopener"><span class="nav-mark">&gt;</span>Beyond</a>
-  </nav>
 </section>
 <div id="scroll-space"></div>
 
 <section id="bio" class="page-section">
-  <p class="bio-text">I like to think I've always known how to <br class="desk-br">read a room. As a choir kid, I trained my <strong>ear</strong> to know when a blend locks in, a similar negotiation to growing up across cultures in Hong Kong, New York, and Boston. At Harvard, <br class="desk-br">I wrote 118 pages investigating 19th-century American domesticity through the lens of commercial advertising, and have spent my career since studying the technology and economics of everyday life.</p>
-  <nav class="bio-nav">
-    <a href="writing.html"><span class="nav-mark">&gt;</span>Writing</a>
-    <a href="things.html"><span class="nav-mark">&gt;</span>Things</a>
-    <!-- Community link hidden for now (Oct 2026). The page is still in community.html; restore with:
-    <a href="community.html"><span class="nav-mark">&gt;</span>Community</a> -->
-    <a href="https://www.linkedin.com/in/laurenwlee/" target="_blank" rel="noopener"><span class="nav-mark">&gt;</span>Beyond</a>
-  </nav>
+  <p class="bio-text">I like to think I've always known how to <br class="desk-br">read a room. As a choir kid, I trained my ear to know when a blend locks in, a similar negotiation to growing up across cultures in Hong Kong, New York, and Boston. At Harvard, <br class="desk-br">I wrote 118 pages investigating 19th-century American domesticity through the lens of commercial advertising, and have spent my career since studying the technology and economics of everyday life. These days, this manifests most in my <a href="writing.html">writing</a>, and other <a href="things.html">things</a>.</p>
 </section>
 <footer><span>© <span id="yr"></span></span></footer>
 
@@ -388,17 +353,7 @@
   // ── Name: drift down while the page scrolls up, then ride along as the bio's heading ──
   const siteName = document.querySelector(".site-name");
   const bioText = document.querySelector(".bio-text");
-  const landingNav = document.querySelector(".landing-nav");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Landing nav (over the ear): fades out the moment the ear starts to move, i.e. as
-  // soon as you scroll. The same links reappear below the bio at the bottom.
-  function placeLandingNav() {
-    const vh = window.innerHeight;
-    const sy = Math.max(window.scrollY, 0);
-    const o = Math.max(0, 1 - sy / (vh * 0.12));
-    landingNav.style.opacity = o.toFixed(3);
-    landingNav.style.pointerEvents = o < 0.05 ? "none" : "auto";
-  }
   function placeName() {
     const startY = 2.4 * 16;                                // where the name starts (top-left)
     const gap = 1.4 * 16;                                   // space between heading and bio
@@ -416,15 +371,15 @@
     const y = reduceMotion ? startY - sy : Math.min(glide, headingY);
     siteName.style.transform = `translateY(${y}px)`;
   }
-  // The nav now lives in the bio section (a left-aligned "> WRITING" list), so it just
-  // scrolls into view with the bio — no separate fade-in to manage.
+  // Navigation now lives inline in the bio sentence (writing / things links),
+  // so there's no separate nav to position.
   let nameFrame = 0;
   window.addEventListener("scroll", () => {
-    if (!nameFrame) nameFrame = requestAnimationFrame(() => { nameFrame = 0; placeName(); placeLandingNav(); });
+    if (!nameFrame) nameFrame = requestAnimationFrame(() => { nameFrame = 0; placeName(); });
   }, { passive: true });
-  window.addEventListener("resize", () => { placeName(); placeLandingNav(); });
-  placeName(); placeLandingNav();
-  window.addEventListener("load", () => { buildLetters(); onScroll(); placeName(); placeLandingNav(); });
+  window.addEventListener("resize", () => { placeName(); });
+  placeName();
+  window.addEventListener("load", () => { buildLetters(); onScroll(); placeName(); });
   window.addEventListener("resize", buildLetters);
 </script>
 
@@ -437,7 +392,7 @@
   colorInput.addEventListener('input', () => {
     const c = colorInput.value;
     document.body.style.color = c;
-    document.querySelectorAll('.bio-text, .bio-nav a, .site-name').forEach(el => {
+    document.querySelectorAll('.bio-text, .site-name').forEach(el => {
       el.style.color = c;
     });
     document.querySelectorAll('#ear-letters-1 text, #ear-letters-2 text').forEach(el => el.setAttribute('fill', c));
